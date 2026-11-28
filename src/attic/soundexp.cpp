@@ -16,26 +16,29 @@ void InstallSoundExp(void)
  FCEUGameInfo->soundchan=2;
 }
 
-int cur=0;
+int cur = 0;
 
 void UpdateSoundExp(int32 *buf, int32 len)
 {
  int16 boo[8192];
- int32 offset=0;
- int x;
- int32 tlen=len;
+ int32 offset = 0;
+ int x = 0;
+ int32 tlen = 0;
+	tlen = len;
+	int32 t = 0;
+
 
  while(len)
  {
-  int32 t=ov_read(&cursong,(char *)boo+offset*4,len*4,0,2,1,&cur)/4;
-  len-=t;
-  offset+=t;
+  t = ov_read(&cursong,(char *)boo+offset*4,len*4,0,2,1,&cur)/4;
+  len -= t;
+  offset += t;
  }
 
 // printf("%d\n",inboo);
- for(x=0;x<tlen*2;x++) 
+ for(x = 0; x < tlen * 2; x++) 
  {
-  buf[x]=boo[x];
+  buf[x] = boo[x];
   //buf[x]=(x&4)*4096; //(x&3)?0x3FFF:0;
  }//buf[x]+=boo[x];
 // inboo-=len;
