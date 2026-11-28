@@ -165,7 +165,8 @@ void sal_md5_process( struct sal_md5_context *ctx, uint8_t data[64] )
 
 void sal_md5_update( struct sal_md5_context *ctx, uint8_t *input, uint32_t length )
 {
-    uint32_t left, fill;
+    uint32_t left = 0;
+    uint32_t fill = 0;
 
     if( ! length ) return;
 
@@ -210,7 +211,8 @@ static uint8_t md5_padding[64] =
 
 void sal_md5_finish( struct sal_md5_context *ctx, uint8_t digest[16] )
 {
-    uint32_t last, padn;
+    uint32_t last = 0;
+    uint32_t padn = 0;
     uint8_t msglen[8];
 
     PUT_UINT32( ctx->total[0], msglen, 0 );
