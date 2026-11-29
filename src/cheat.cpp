@@ -88,7 +88,8 @@ int savecheats = 0;
 static DECLFR(SubCheatsRead)
 {
 	CHEATF_SUBFAST *s = SubCheats;
-	int x = numsubcheats;
+	int x = 0;
+	x = numsubcheats;
 
 	do
 	{
@@ -96,9 +97,10 @@ static DECLFR(SubCheatsRead)
 		{
 			if(s->compare>=0)
 			{
-				uint8 pv=s->PrevRead(A);
+				uint8 pv = 0;
+				pv = s->PrevRead(A);
 
-				if(pv==s->compare)
+				if(pv == s->compare)
 					return(s->val);
 				else return(pv);
 			}
@@ -111,7 +113,7 @@ static DECLFR(SubCheatsRead)
 
 void RebuildSubCheats(void)
 {
-	uint32 x;
+	uint32 x = 0;
 	struct CHEATF *c = cheats;
 	for (x = 0; x < numsubcheats; x++)
 	{
@@ -160,10 +162,11 @@ void FCEU_PowerCheats()
 int FCEU_CalcCheatAffectedBytes(uint32 address, uint32 size) {
 
 	uint32 count = 0;
+	uint32 i = 0;
 	if (cheatMap)
-		for (uint32 i = 0; i < size; ++i)
+		for (i = 0; i < size; ++i)
 			if (FCEUI_FindCheatMapByte(address + i))
-				++count;
+				count++;
 	return count;
 }
 
@@ -203,12 +206,12 @@ static void AddCheatEntry(const char *name, uint32 addr, uint8 val, int compare,
 void FCEU_LoadGameCheats(FILE *override, int override_existing)
 {
 	FILE *fp;
-	unsigned int addr;
-	unsigned int val;
-	unsigned int status;
-	unsigned int type;
-	unsigned int compare;
-	int x;
+	unsigned int addr = 0;
+	unsigned int val = 0;
+	unsigned int status = 0;
+	unsigned int type = 0;
+	unsigned int compare = 0;
+	int x = 0;
 
 	char linebuf[2048] = { 0 };
 	char namebuf[128] = { 0 };
@@ -399,20 +402,20 @@ int FCEUI_DelCheat(uint32 which)
 {
 	struct CHEATF *prev;
 	struct CHEATF *cur;
-	uint32 x=0;
+	uint32 x = 0;
 
-	for(prev=0,cur=cheats;;)
+	for(prev = 0, cur = cheats;;)
 	{
-		if(x==which)          // Remove this cheat.
+		if(x == which)          // Remove this cheat.
 		{
 			if(prev)             // Update pointer to this cheat.
 			{
 				if(cur->next)       // More cheats.
-					prev->next=cur->next;
+					prev->next = cur->next;
 				else                // No more.
 				{
 					prev->next=0;
-					cheatsl=prev;      // Set the previous cheat as the last cheat.
+					cheatsl = prev;      // Set the previous cheat as the last cheat.
 				}
 			}
 			else                 // This is the first cheat.
@@ -420,7 +423,7 @@ int FCEUI_DelCheat(uint32 which)
 				if(cur->next)       // More cheats
 					cheats=cur->next;
 				else
-					cheats=cheatsl=0;  // No (more) cheats.
+					cheats = cheatsl = 0;  // No (more) cheats.
 			}
 			delete cur;           // free the memory.
 			break;
@@ -429,8 +432,8 @@ int FCEUI_DelCheat(uint32 which)
 
 		if(!cur->next)        // No more cheats to go through(this shouldn't ever happen...)
 			return(0);
-		prev=cur;
-		cur=prev->next;
+		prev = cur;
+		cur = prev->next;
 		x++;
 	}
 
@@ -447,10 +450,10 @@ void FCEU_ApplyPeriodicCheats(void)
 	for(;;)
 	{
 		if(cur->status && !(cur->type))
-			if(CheatRPtrs[cur->addr>>10])
-				CheatRPtrs[cur->addr>>10][cur->addr]=cur->val;
+			if(CheatRPtrs[cur->addr >> 10])
+				CheatRPtrs[cur->addr >> 10][cur->addr] = cur->val;
 		if(cur->next)
-			cur=cur->next;
+			cur = cur->next;
 		else
 			break;
 	}
@@ -471,27 +474,27 @@ void FCEUI_ListCheats(int (*callb)(const char *name, uint32 a, uint8 v, int comp
 int FCEUI_GetCheat(uint32 which, std::string *name, uint32 *a, uint8 *v, int *compare, int *s, int *type)
 {
 	struct CHEATF *next=cheats;
-	uint32 x=0;
+	uint32 x = 0;
 
 	while(next)
 	{
-		if(x==which)
+		if(x == which)
 		{
 			if(name)
-				*name=next->name;
+				*name = next->name;
 			if(a)
-				*a=next->addr;
+				*a = next->addr;
 			if(v)
-				*v=next->val;
+				*v = next->val;
 			if(s)
-				*s=next->status;
+				*s = next->status;
 			if(compare)
 				*compare=next->compare;
 			if(type)
-				*type=next->type;
+				*type = next->type;
 			return(1);
 		}
-		next=next->next;
+		next = next->next;
 		x++;
 	}
 	return(0);
@@ -499,21 +502,22 @@ int FCEUI_GetCheat(uint32 which, std::string *name, uint32 *a, uint8 *v, int *co
 
 static int GGtobin(char c)
 {
-	static char lets[16]={'A','P','Z','L','G','I','T','Y','E','O','X','U','K','S','V','N'};
-	int x;
+	static char lets[16] = {'A','P','Z','L','G','I','T','Y','E','O','X','U','K','S','V','N'};
+	int x = 0;
 
-	for(x=0;x<16;x++)
-		if(lets[x] == toupper(c)) return(x);
+	for (x = 0; x < 16; x++)
+		if (lets[x] == toupper(c)) return(x);
 	return(0);
 }
 
 /* Returns 1 on success, 0 on failure. Sets *a,*v,*c. */
 int FCEUI_DecodeGG(const char *str, int *a, int *v, int *c)
 {
-	uint16 A;
-	uint8 V,C;
-	uint8 t;
-	int s;
+	uint16 A = 0;
+	uint8 V = 0;
+	uint8 C = 0;
+	uint8 t = 0;
+	int s = 0;
 
 	A=0x8000;
 	V=0;
