@@ -15,8 +15,10 @@
 int Assemble(unsigned char *output, int addr, char *str) {
 	//unsigned char opcode[3] = { 0,0,0 };
 	output[0] = output[1] = output[2] = 0;
-	char astr[128],ins[4];
-	int len = strlen(str);
+	char astr[128];
+	char ins[4];
+	int len = 0;
+	len = strlen(str);
 	if ((!len) || (len > 127)) return 1;
 
 	strcpy(astr,str);
@@ -119,7 +121,7 @@ int Assemble(unsigned char *output, int addr, char *str) {
 			// Fix certain instructions. (Setting bits is not 100% perfect.)
 			// Fix instruction/operand matching. (Instructions like "jmp ($94),Y" are no good!)
 			// Optimizations?
-			int tmpint;
+			int tmpint = 0;
 			char tmpchr,tmpstr[20];
 
 			if (sscanf(astr,"#$%2X%c",&tmpint,&tmpchr) == 1) { //#Immediate
@@ -260,7 +262,8 @@ char *Disassemble(int addr, uint8 *opcode) {
 	static char str[64]={0};
 	const char *chr;
 	char indReg;
-	uint16 tmp,tmp2;
+	uint16 tmp = 0;
+	uint16 tmp2 = 0;
 	StringBuilder sb(str);
 
 	//these may be replaced later with passed-in values to make a lighter-weight disassembly mode that may not query the referenced values
