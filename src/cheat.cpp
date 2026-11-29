@@ -43,19 +43,20 @@ unsigned int FrozenAddressCount = 0;		//Keeps up with the Frozen address count, 
 
 void FCEU_CheatResetRAM(void)
 {
-	int x;
+	int x = 0;
 
-	for(x=0;x<64;x++)
-		CheatRPtrs[x]=0;
+	for(x = 0; x < 64; x++)
+		CheatRPtrs[x] = 0;
 }
 
 void FCEU_CheatAddRAM(int s, uint32 A, uint8 *p)
 {
-	uint32 AB=A>>10;
-	int x;
+	uint32 AB =0;
+	int x = 0;
+	AB = A >> 10;
 
-	for(x=s-1;x>=0;x--)
-		CheatRPtrs[AB+x]=p-A;
+	for(x = s - 1; x >= 0; x--)
+		CheatRPtrs[AB + x] = p - A;
 }
 
 // Cheat change event callback. Called whenever cheat map is changed or recalculated.
@@ -87,7 +88,7 @@ int savecheats = 0;
 static DECLFR(SubCheatsRead)
 {
 	CHEATF_SUBFAST *s = SubCheats;
-	int x=numsubcheats;
+	int x = numsubcheats;
 
 	do
 	{
