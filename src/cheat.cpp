@@ -677,57 +677,58 @@ static int InitCheatComp(void)
 {
 	uint32 x = 0;
 
-	CheatComp=(uint16*)FCEU_dmalloc(65536*sizeof(uint16));
+	CheatComp = (uint16*)FCEU_dmalloc(65536*sizeof(uint16));
 	if(!CheatComp)
 	{
 		CheatMemErr();
 		return(0);
 	}
 	for(x = 0; x < 65536; x++)
-		CheatComp[x]=CHEATC_NONE;
+		CheatComp[x] = CHEATC_NONE;
 
 	return(1);
 }
 
 void FCEUI_CheatSearchSetCurrentAsOriginal(void)
 {
-	uint32 x;
+	uint32 x = 0;
 
-	if(!CheatComp)
+	if (!CheatComp)
 	{
-		if(InitCheatComp())
+		if (InitCheatComp())
 		{
 			CheatMemErr();
 			return;
 		}
 	}
-	for(x=0x000;x<0x10000;x++)
+	for(x = 0x000; x < 0x10000; x++)
 		if(!(CheatComp[x]&CHEATC_NOSHOW))
 		{
 			if(CheatRPtrs[x>>10])
-				CheatComp[x]=CheatRPtrs[x>>10][x];
+				CheatComp[x] = CheatRPtrs[x >> 10][x];
 			else
-				CheatComp[x]|=CHEATC_NONE;
+				CheatComp[x]| = CHEATC_NONE;
 		}
 }
 
 void FCEUI_CheatSearchShowExcluded(void)
 {
-	uint32 x;
+	uint32 x = 0;
 
-	for(x=0x000;x<0x10000;x++)
+	for (x = 0x000; x < 0x10000; x++)
 		CheatComp[x]&=~CHEATC_EXCLUDED;
 }
 
 
 int32 FCEUI_CheatSearchGetCount(void)
 {
-	uint32 x,c=0;
+	uint32 x = 0;
+	uint32 c = 0;
 
 	if(CheatComp)
 	{
-		for(x=0x0000;x<0x10000;x++)
-			if(!(CheatComp[x]&CHEATC_NOSHOW) && CheatRPtrs[x>>10])
+		for (x = 0x0000; x < 0x10000; x++)
+			if(!(CheatComp[x]&CHEATC_NOSHOW) && CheatRPtrs[x >> 10])
 				c++;
 	}
 
@@ -737,7 +738,7 @@ int32 FCEUI_CheatSearchGetCount(void)
 
 void FCEUI_CheatSearchGet(int (*callb)(uint32 a, uint8 last, uint8 current, void *data),void *data)
 {
-	uint32 x;
+	uint32 x = 0;
 
 	if(!CheatComp)
 	{
@@ -746,7 +747,7 @@ void FCEUI_CheatSearchGet(int (*callb)(uint32 a, uint8 last, uint8 current, void
 		return;
 	}
 
-	for(x=0;x<0x10000;x++)
+	for(x = 0; x < 0x10000; x++)
 		if(!(CheatComp[x]&CHEATC_NOSHOW) && CheatRPtrs[x>>10])
 			if(!callb(x,CheatComp[x],CheatRPtrs[x>>10][x],data))
 				break;
@@ -754,7 +755,7 @@ void FCEUI_CheatSearchGet(int (*callb)(uint32 a, uint8 last, uint8 current, void
 
 void FCEUI_CheatSearchGetRange(uint32 first, uint32 last, int (*callb)(uint32 a, uint8 last, uint8 current))
 {
-	uint32 x;
+	uint32 x = 0;
 	uint32 in = 0;
 
 	if(!CheatComp)
@@ -778,7 +779,7 @@ void FCEUI_CheatSearchGetRange(uint32 first, uint32 last, int (*callb)(uint32 a,
 
 void FCEUI_CheatSearchBegin(void)
 {
-	uint32 x;
+	uint32 x = 0;
 
 	if(!CheatComp)
 	{
@@ -788,7 +789,7 @@ void FCEUI_CheatSearchBegin(void)
 			return;
 		}
 	}
-	for(x=0;x<0x10000;x++)
+	for(x = 0; x < 0x10000; x++)
 	{
 		if(CheatRPtrs[x>>10])
 			CheatComp[x]=CheatRPtrs[x>>10][x];
@@ -807,7 +808,7 @@ static int INLINE CAbs(int x)
 
 void FCEUI_CheatSearchEnd(int type, uint8 v1, uint8 v2)
 {
-	uint32 x;
+	uint32 x = 0;
 
 	if(!CheatComp)
 	{
@@ -873,10 +874,10 @@ void FCEUI_CheatSearchEnd(int type, uint8 v1, uint8 v2)
 int FCEU_CheatGetByte(uint32 A)
 {
 	if(A < 0x10000) {
-		uint32 ret;
-		fceuindbg=1;
+		uint32 ret = 0;
+		fceuindbg = 1;
 		ret = ARead[A](A);
-		fceuindbg=0;
+		fceuindbg = 0;
 		return ret;
 	} else
 		return 0;
@@ -945,8 +946,9 @@ void FCEUI_CreateCheatMap(void)
 
 void FCEUI_RefreshCheatMap(void)
 {
+	uint32 i = 0;
 	memset(cheatMap, 0, CHEATMAP_SIZE);
-	for (uint32 i = 0; i < numsubcheats; ++i)
+	for (i = 0; i < numsubcheats; i++)
 		FCEUI_SetCheatMapByte(SubCheats[i].addr, true);
 }
 
