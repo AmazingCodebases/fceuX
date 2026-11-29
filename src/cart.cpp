@@ -69,7 +69,7 @@ uint32 CHRmask8[32];
 
 int geniestage = 0;
 
-int modcon;
+int modcon = 0;
 
 uint8 genieval[3];
 uint8 geniech[3];
@@ -79,8 +79,9 @@ uint32 genieaddr[3];
 CartInfo *currCartInfo;
 
 static INLINE void setpageptr(int s, uint32 A, uint8 *p, int ram) {
-	uint32 AB = A >> 11;
-	int x;
+	uint32 AB = 0;
+	int x = 0;
+	AB = A >> 11;
 
 	if (p)
 		for (x = (s >> 1) - 1; x >= 0; x--) {
@@ -96,7 +97,7 @@ static INLINE void setpageptr(int s, uint32 A, uint8 *p, int ram) {
 
 static uint8 nothing[8192];
 void ResetCartMapping(void) {
-	int x;
+	int x = 0;
 
 	PPU_ResetHooks();
 
@@ -181,7 +182,7 @@ void setprg8r(int r, uint32 A, uint32 V) {
 		setpageptr(8, A, PRGptr[r] ? (&PRGptr[r][V << 13]) : 0, PRGram[r]);
 	} else {
 		uint32 VA = V << 2;
-		int x;
+		int x = 0;
 		for (x = 0; x < 4; x++)
 			setpageptr(2, A + (x << 11), PRGptr[r] ? (&PRGptr[r][((VA + x) & PRGmask2[r]) << 11]) : 0, PRGram[r]);
 	}
@@ -197,7 +198,7 @@ void setprg16r(int r, uint32 A, uint32 V) {
 		setpageptr(16, A, PRGptr[r] ? (&PRGptr[r][V << 14]) : 0, PRGram[r]);
 	} else {
 		uint32 VA = V << 3;
-		int x;
+		int x = 0;
 
 		for (x = 0; x < 8; x++)
 			setpageptr(2, A + (x << 11), PRGptr[r] ? (&PRGptr[r][((VA + x) & PRGmask2[r]) << 11]) : 0, PRGram[r]);
@@ -213,8 +214,9 @@ void setprg32r(int r, uint32 A, uint32 V) {
 		V &= PRGmask32[r];
 		setpageptr(32, A, PRGptr[r] ? (&PRGptr[r][V << 15]) : 0, PRGram[r]);
 	} else {
-		uint32 VA = V << 4;
-		int x;
+		uint32 VA = 0;
+		VA = V << 4;
+		int x = 0;
 
 		for (x = 0; x < 16; x++)
 			setpageptr(2, A + (x << 11), PRGptr[r] ? (&PRGptr[r][((VA + x) & PRGmask2[r]) << 11]) : 0, PRGram[r]);
@@ -260,7 +262,7 @@ void setchr4r(int r, unsigned int A, unsigned int V) {
 }
 
 void setchr8r(int r, uint32 V) {
-	int x;
+	int x = 0;
 
 	if (!CHRptr[r]) return;
 	FCEUPPU_LineUpdate();
@@ -351,7 +353,7 @@ void FixGenieMap(void);
 bool FCEU_OpenGenie(void)
 {
 	FILE *fp;
-	int x;
+	int x = 0;
 
 	if (!GENIEROM)
 	{
@@ -457,7 +459,8 @@ static DECLFW(GenieWrite) {
 static readfunc GenieBackup[3];
 
 static DECLFR(GenieFix1) {
-	uint8 r = GenieBackup[0](A);
+	uint8 r = 0;
+	r = GenieBackup[0](A);
 
 	if ((modcon >> 1) & 1) // No check
 		return genieval[0];
@@ -491,7 +494,7 @@ static DECLFR(GenieFix3) {
 
 
 void FixGenieMap(void) {
-	int x;
+	int x = 0;
 
 	geniestage = 2;
 
@@ -510,7 +513,7 @@ void FixGenieMap(void) {
 }
 
 void FCEU_GeniePower(void) {
-	uint32 x;
+	uint32 x = 0;
 
 	if (!geniestage)
 		return;
@@ -538,6 +541,7 @@ void FCEU_GeniePower(void) {
 
 void FCEU_SaveGameSave(CartInfo *LocalHWInfo)
 {
+	size_t x = 0;
 	if (LocalHWInfo->battery && !LocalHWInfo->SaveGame.empty())
 	{
 		FILE *sp;
@@ -549,7 +553,7 @@ void FCEU_SaveGameSave(CartInfo *LocalHWInfo)
 		}
 		else
 		{
-			for (size_t x = 0; x < LocalHWInfo->SaveGame.size(); x++)
+			for (x = 0; x < LocalHWInfo->SaveGame.size(); x++)
 			{
 				if (LocalHWInfo->SaveGame[x].bufptr)
 				{
@@ -570,12 +574,13 @@ void FCEU_LoadGameSave(CartInfo *LocalHWInfo)
 	if (LocalHWInfo->battery && !LocalHWInfo->SaveGame.empty() && !disableBatteryLoading)
 	{
 		FILE *sp;
+		size_t x = 0;
 
 		std::string soot = FCEU_MakeFName(FCEUMKF_SAV, 0, "sav");
 		sp = FCEUD_UTF8fopen(soot, "rb");
 		if (sp != NULL)
 		{
-			for (size_t x = 0; x < LocalHWInfo->SaveGame.size(); x++)
+			for (x = 0; x < LocalHWInfo->SaveGame.size(); x++)
 			{
 				if (LocalHWInfo->SaveGame[x].bufptr)
 				{
@@ -593,9 +598,10 @@ void FCEU_LoadGameSave(CartInfo *LocalHWInfo)
 //clears all save memory. call this if you want to pretend the saveram has been reset (it doesnt touch what is on disk though)
 void FCEU_ClearGameSave(CartInfo *LocalHWInfo)
 {
+	size_t x = 0;
 	if (LocalHWInfo->battery && !LocalHWInfo->SaveGame.empty())
 	{
-		for (size_t x = 0; x < LocalHWInfo->SaveGame.size(); x++)
+		for (x = 0; x < LocalHWInfo->SaveGame.size(); x++)
 		{
 			if (LocalHWInfo->SaveGame[x].bufptr)
 			{
