@@ -47,6 +47,8 @@ extern bool mustEngageTaseditor;
 extern int RAMInitOption;
 extern int RAMInitSeed;
 
+#include <string>
+#include <vector>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -64,8 +66,8 @@ using namespace std;
 extern char FileBase[];
 extern bool AutoSS;		//Declared in fceu.cpp, keeps track if a auto-savestate has been made
 
-std::vector<int> subtitleFrames;		//Frame numbers for subtitle messages
-std::vector<string> subtitleMessages;	//Messages of subtitles
+vector<int> subtitleFrames;		//Frame numbers for subtitle messages
+vector<string> subtitleMessages;	//Messages of subtitles
 
 bool subtitlesOnAVI = false;
 bool autoMovieBackup = false; //Toggle that determines if movies should be backed up automatically before altering them
@@ -114,7 +116,7 @@ SFORMAT FCEUMOV_STATEINFO[]={
 	{ 0 }
 };
 
-std::string curMovieFilename;
+string curMovieFilename = "";
 MovieData currMovieData;
 MovieData defaultMovieData;
 int currRerecordCount = 0; // Keep the global value
@@ -500,7 +502,13 @@ void MovieData::installValue(std::string& key, std::string& val)
 
 int MovieData::dump(EMUFILE *os, bool binary, bool seekToCurrFramePos)
 {
-	int start = os->ftell();
+uint32 i = 0;
+int start = 0;
+int end = 0;
+int j = 0;
+	
+	
+	start = os->ftell();
 	os->fprintf("version %d\n", version);
 	os->fprintf("emuVersion %d\n", emuVersion);
 	os->fprintf("rerecordCount %d\n", rerecordCount);
@@ -518,10 +526,10 @@ int MovieData::dump(EMUFILE *os, bool binary, bool seekToCurrFramePos)
 	os->fprintf("RAMInitOption %d\n", RAMInitOption);
 	os->fprintf("RAMInitSeed %d\n", RAMInitSeed);
 
-	for(uint32 i=0;i<comments.size();i++)
+	for(i = 0; i < comments.size(); i++)
 		os->fprintf("comment %s\n" , wcstombs(comments[i]).c_str() );
 
-	for(uint32 i=0;i<subtitles.size();i++)
+	for(i = 0; i < subtitles.size(); i++)
 		os->fprintf("subtitle %s\n" , subtitles[i].c_str() );
 
 	if(binary)
@@ -541,23 +549,24 @@ int MovieData::dump(EMUFILE *os, bool binary, bool seekToCurrFramePos)
 	{
 		//put one | to start the binary dump
 		os->fputc('|');
-		for (int i = 0; i < (int)records.size(); i++)
+		for (j = 0; j < (int)records.size(); j++)
 		{
-			if (seekToCurrFramePos && currFrameCounter == i)
+			if (seekToCurrFramePos && currFrameCounter == j)
 				currFramePos = os->ftell();
-			records[i].dumpBinary(this, os, i);
+			records[j].dumpBinary(this, os, j);
 		}
 	} else
 	{
-		for (int i = 0; i < (int)records.size(); i++)
+		for (j = 0; j < (int)records.size(); j++)
 		{
-			if (seekToCurrFramePos && currFrameCounter == i)
+			if (seekToCurrFramePos && currFrameCounter == j)
 				currFramePos = os->ftell();
-			records[i].dump(this, os, i);
+			records[j].dump(this, os, j);
 		}
 	}
 
-	int end = os->ftell();
+
+	end = os->ftell();
 	if (currFramePos >= 0)
 		os->fseek(currFramePos, SEEK_SET);
 	return end-start;
@@ -615,37 +624,43 @@ bool FCEUMOV_Mode(int modemask)
 
 static void LoadFM2_binarychunk(MovieData& movieData, EMUFILE* fp, int size)
 {
-	int recordsize = 1; //1 for the command
+	int recordsize = 0; //1 for the command
+	int i = 0;
+	recordsize = 1;
 	if(movieData.fourscore)
 		recordsize += 4; //4 joysticks
 	else
 	{
-		for(int i=0;i<2;i++)
+		for(i = 0; i < 2; i++)
 		{
 			switch(movieData.ports[i])
 			{
 			case SI_GAMEPAD: recordsize++; break;
-			case SI_ZAPPER: recordsize+=12; break;
+			case SI_ZAPPER: recordsize += 12; break;
 			}
 		}
 	}
 
 	//find out how much remains in the file
-	int curr = fp->ftell();
+	int curr = 0;
+	int end = 0;
+	int flen = 0;
+	int todo = 0;
+	int numRecords = 0;
 	fp->fseek(0,SEEK_END);
-	int end = fp->ftell();
-	int flen = end-curr;
+	curr = fp->ftell();
+	end = fp->ftell();
+	flen = end-curr;
 	fp->fseek(curr,SEEK_SET);
 
 	//the amount todo is the min of the limiting size we received and the remaining contents of the file
-	int todo = std::min<int>(size, flen);
-
-	int numRecords = todo/recordsize;
+	todo std::min<int>(size, flen);
+	numRecords = todo/recordsize;
 	if (movieData.loadFrameCount!=-1 && movieData.loadFrameCount<numRecords)
 		numRecords=movieData.loadFrameCount;
 
 	movieData.records.resize(numRecords);
-	for(int i=0;i<numRecords;i++)
+	for(i = 0; i < numRecords; i++)
 	{
 		movieData.records[i].parseBinary(&movieData,fp);
 	}
@@ -682,16 +697,19 @@ bool LoadFM2(MovieData& movieData, EMUFILE* fp, int size, bool stopAfterHeader)
 	if(memcmp(buf,"version 3",9))
 		return false;
 
-	std::string key,value;
+	std::string key;
+	std::string value;
 	enum {
 		NEWLINE, KEY, SEPARATOR, VALUE, RECORD, COMMENT, SUBTITLE
 	} state = NEWLINE;
 	bool bail = false;
-	bool iswhitespace, isrecchar, isnewline;
-	int c;
+	bool iswhitespace;
+	bool isrecchar;
+	bool isnewline;
+	int c = 0;
 	for(;;)
 	{
-		if(size--<=0) goto bail;
+		if(size--<= 0) goto bail;
 		c = fp->fgetc();
 		if(c == -1)
 			goto bail;
