@@ -117,13 +117,14 @@ SFORMAT FCEUMOV_STATEINFO[]={
 std::string curMovieFilename;
 MovieData currMovieData;
 MovieData defaultMovieData;
-int currRerecordCount; // Keep the global value
+int currRerecordCount = 0; // Keep the global value
+int i = 0;
 
 char lagcounterbuf[32] = {0};
 
 void MovieData::clearRecordRange(int start, int len)
 {
-	for(int i=0;i<len;i++)
+	for(i = 0; i < len; i++)
 	{
 		records[i+start].clear();
 	}
@@ -160,11 +161,12 @@ void MovieData::insertEmpty(int at, int frames)
 
 void MovieData::cloneRegion(int at, int frames)
 {
+	int i = 0;
 	if (at < 0) return;
 
 	records.insert(records.begin() + at, frames, MovieRecord());
 
-	for(int i = 0; i < frames; i++)
+	for(i = 0; i < frames; i++)
 		records[i + at].Clone(records[i + at + frames]);
 }
 // ----------------------------------------------------------------------------
@@ -229,13 +231,15 @@ const char MovieRecord::mnemonics[8] = {'A','B','S','T','U','D','L','R'};
 
 void MovieRecord::dumpJoy(EMUFILE* os, uint8 joystate)
 {
+	int bit = 0;
+	int bitmask = 0;
 	//these are mnemonics for each joystick bit.
 	//since we usually use the regular joypad, these will be more helpful.
 	//but any character other than ' ' or '.' should count as a set bit
 	//maybe other input types will need to be encoded another way..
-	for(int bit=7;bit>=0;bit--)
+	for(int bit = 7; bit >= 0; bit--)
 	{
-		int bitmask = (1<<bit);
+		bitmask = (1 << bit);
 		char mnemonic = mnemonics[bit];
 		//if the bit is set write the mnemonic
 		if(joystate & bitmask)
@@ -247,10 +251,11 @@ void MovieRecord::dumpJoy(EMUFILE* os, uint8 joystate)
 
 void MovieRecord::parseJoy(EMUFILE* is, uint8& joystate)
 {
+	int i = 0;
 	char buf[8] = {0};
 	is->fread(buf,8);
 	joystate = 0;
-	for(int i=0;i<8;i++)
+	for (i = 0; i < 8; i++)
 	{
 		joystate <<= 1;
 		joystate |= ((buf[i]=='.'||buf[i]==' ')?0:1);
@@ -259,6 +264,7 @@ void MovieRecord::parseJoy(EMUFILE* is, uint8& joystate)
 
 void MovieRecord::parse(MovieData* md, EMUFILE* is)
 {
+	int port = 0;
 	//by the time we get in here, the initial pipe has already been extracted
 
 	//extract the commands
@@ -276,11 +282,11 @@ void MovieRecord::parse(MovieData* md, EMUFILE* is)
 	}
 	else
 	{
-		for(int port=0;port<2;port++)
+		for(port = 0; port < 2; port++)
 		{
-			if(md->ports[port] == SI_GAMEPAD)
+			if (md->ports[port] == SI_GAMEPAD)
 				parseJoy(is, joysticks[port]);
-			else if(md->ports[port] == SI_ZAPPER)
+			else if (md->ports[port] == SI_ZAPPER)
 			{
 				zappers[port].x = uint32DecFromIstream(is);
 				zappers[port].y = uint32DecFromIstream(is);
@@ -302,18 +308,19 @@ void MovieRecord::parse(MovieData* md, EMUFILE* is)
 
 bool MovieRecord::parseBinary(MovieData* md, EMUFILE* is)
 {
+	int port = 0;
 	commands = (uint8)is->fgetc();
 
 	//check for eof
-	if(is->eof()) return false;
+	if (is->eof()) return false;
 
-	if(md->fourscore)
+	if (md->fourscore)
 	{
-		is->fread((char*)&joysticks,4);
+		is->fread((char*)&joysticks, 4);
 	}
 	else
 	{
-		for(int port=0;port<2;port++)
+		for(port = 0; port < 2; port++)
 		{
 			if(md->ports[port] == SI_GAMEPAD)
 				joysticks[port] = (uint8)is->fgetc();
@@ -334,15 +341,16 @@ bool MovieRecord::parseBinary(MovieData* md, EMUFILE* is)
 
 void MovieRecord::dumpBinary(MovieData* md, EMUFILE* os, int index)
 {
+	int i = 0;
 	write8le(commands,os);
 	if(md->fourscore)
 	{
-		for(int i=0;i<4;i++)
+		for(int i = 0; i < 4; i++)
 			os->fwrite(&joysticks[i],sizeof(joysticks[i]));
 	}
 	else
 	{
-		for(int port=0;port<2;port++)
+		for (port=0;port<2;port++)
 		{
 			if(md->ports[port] == SI_GAMEPAD)
 				os->fwrite(&joysticks[port],sizeof(joysticks[port]));
@@ -360,6 +368,7 @@ void MovieRecord::dumpBinary(MovieData* md, EMUFILE* os, int index)
 
 void MovieRecord::dump(MovieData* md, EMUFILE* os, int index)
 {
+	int port = 0;
 	// dump the commands
 	//*os << '|' << setw(1) << (int)commands;
 	os->fputc('|');
@@ -376,7 +385,7 @@ void MovieRecord::dump(MovieData* md, EMUFILE* os, int index)
 	}
 	else
 	{
-		for(int port=0;port<2;port++)
+		for(port = 0; port < 2; port++)
 		{
 			os->fputc('|');
 			if(md->ports[port] == SI_GAMEPAD)
