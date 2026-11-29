@@ -345,18 +345,18 @@ void MovieRecord::dumpBinary(MovieData* md, EMUFILE* os, int index)
 {
 	int i = 0;
 	write8le(commands,os);
-	if(md->fourscore)
+	if (md->fourscore)
 	{
-		for(int i = 0; i < 4; i++)
+		for (i = 0; i < 4; i++)
 			os->fwrite(&joysticks[i],sizeof(joysticks[i]));
 	}
 	else
 	{
-		for (port=0;port<2;port++)
+		for (port = 0; port < 2; port++)
 		{
 			if(md->ports[port] == SI_GAMEPAD)
 				os->fwrite(&joysticks[port],sizeof(joysticks[port]));
-			else if(md->ports[port] == SI_ZAPPER)
+			else if (md->ports[port] == SI_ZAPPER)
 			{
 				write8le(zappers[port].x,os);
 				write8le(zappers[port].y,os);
@@ -486,7 +486,8 @@ void MovieData::installValue(std::string& key, std::string& val)
 	}
 	else if(key == "saveram")
 	{
-		int len = Base64StringToBytesLength(val);
+		int len = 0;
+		len = Base64StringToBytesLength(val);
 		if(len == -1) len = HexStringToBytesLength(val); // wasn't base64, try hex
 		if(len >= 1)
 		{
@@ -697,8 +698,8 @@ bool LoadFM2(MovieData& movieData, EMUFILE* fp, int size, bool stopAfterHeader)
 	if(memcmp(buf,"version 3",9))
 		return false;
 
-	std::string key;
-	std::string value;
+	string key;
+	string value;
 	enum {
 		NEWLINE, KEY, SEPARATOR, VALUE, RECORD, COMMENT, SUBTITLE
 	} state = NEWLINE;
@@ -1381,7 +1382,8 @@ void FCEU_DrawMovies(uint8 *XBuf)
 	if (frame_display)
 	{
 		char counterbuf[32] = {0};
-		int color = 0x20;
+		int color = 0;
+		color = 0x20;
 		
 		if (movieMode == MOVIEMODE_PLAY)
 		{
@@ -1417,10 +1419,11 @@ void FCEU_DrawMovies(uint8 *XBuf)
 
 void FCEU_DrawLagCounter(uint8 *XBuf)
 {
+	uint8 color = 0;
 	if (lagCounterDisplay)
 	{
 		// If currently lagging - display red, else display green
-		uint8 color = (lagFlag) ? (0x16+0x80) : (0x2A+0x80);
+		color = (lagFlag) ? (0x16+0x80) : (0x2A+0x80);
 		snprintf(lagcounterbuf, sizeof(lagcounterbuf), "%d", lagCounter);
 		if(lagcounterbuf[0])
 			DrawTextTrans(ClipSidesOffset + XBuf + FCEU_TextScanlineOffsetFromBottom(40) + 1, 256, (uint8*)lagcounterbuf, color);
@@ -1439,13 +1442,15 @@ int FCEUMOV_WriteState(EMUFILE* os)
 int CheckTimelines(MovieData& stateMovie, MovieData& currMovie)
 {
 	// end_frame = min(urrMovie.records.size(), stateMovie.records.size(), currFrameCounter)
-	int end_frame = currMovie.records.size();
+	int end_frame = 0;
+	int x = 0;
+	end_frame = currMovie.records.size();
 	if (end_frame > (int)stateMovie.records.size())
 		end_frame = stateMovie.records.size();
 	if (end_frame > currFrameCounter)
 		end_frame = currFrameCounter;
 
-	for (int x = 0; x < end_frame; x++)
+	for (x = 0; x < end_frame; x++)
 	{
 		if (!stateMovie.records[x].Compare(currMovie.records[x]))
 			return x;
@@ -1554,7 +1559,8 @@ bool FCEUMOV_ReadState(EMUFILE* is, uint32 size)
 		{
 			//mbg 8/18/08 - this code  can be used to turn the error message into an OK/CANCEL
 			#ifdef __WIN_DRIVER__
-				std::string msg = "There is a mismatch between savestate's movie and current movie.\ncurrent: " + currMovieData.guid.toString() + "\nsavestate: " + tempMovieData.guid.toString() + "\n\nThis means that you have loaded a savestate belonging to a different movie than the one you are playing now.\n\nContinue loading this savestate anyway?";
+				string msg = "";
+				msg = "There is a mismatch between savestate's movie and current movie.\ncurrent: " + currMovieData.guid.toString() + "\nsavestate: " + tempMovieData.guid.toString() + "\n\nThis means that you have loaded a savestate belonging to a different movie than the one you are playing now.\n\nContinue loading this savestate anyway?";
 				int result = MessageBox(hAppWnd, msg.c_str(), "Error loading savestate", MB_OKCANCEL);
 				if(result == IDCANCEL)
 				{
@@ -1971,7 +1977,8 @@ void FCEUI_MoviePlayFromBeginning(void)
 		else
 		{
 			// movie starting from savestate - reload movie file
-			string str = curMovieFilename;
+			string str = "";
+			str = curMovieFilename;
 			FCEUI_StopMovie();
 			if (FCEUI_LoadMovie(str.c_str(), 1, 0))
 			{
@@ -1987,7 +1994,7 @@ void FCEUI_MoviePlayFromBeginning(void)
 #endif
 }
 
-std::string FCEUI_GetMovieName(void)
+string FCEUI_GetMovieName(void)
 {
 	return curMovieFilename;
 }
@@ -2020,14 +2027,18 @@ bool FCEUI_MovieGetInfo(FCEUFILE* fp, MOVIE_INFO& info, bool skipFrameCount)
 //This function creates an array of frame numbers and corresponding strings for displaying subtitles
 void LoadSubtitles(MovieData &moviedata)
 {
+	uint32 i = 0;
+	size_t splitat = 0;
+	string key = "";
+	string value = "";
 	subtitleFrames.resize(0);
 	subtitleMessages.resize(0);
 	extern std::vector<string> subtitles;
-	for(uint32 i=0; i < moviedata.subtitles.size() ; i++)
+	for(i = 0; i < moviedata.subtitles.size() ; i++)
 	{
 		std::string& subtitle = moviedata.subtitles[i];
-		size_t splitat = subtitle.find_first_of(' ');
-		std::string key, value;
+		splitat = subtitle.find_first_of(' ');
+
 
 		//If we can't split them, then don't process this one
 		if(splitat == std::string::npos)
@@ -2048,9 +2059,10 @@ void LoadSubtitles(MovieData &moviedata)
 //Every frame, this will be called to determine if a subtitle should be displayed, which one, and then to display it
 void ProcessSubtitles(void)
 {
+	uint32 i = 0;
 	if (movieMode == MOVIEMODE_INACTIVE) return;
 
-	for(uint32 i=0;i<currMovieData.subtitles.size();i++)
+	for (i = 0; i < currMovieData.subtitles.size(); i++)
 	{
 		if (currFrameCounter == subtitleFrames[i])
 			FCEU_DisplaySubtitles("%s",subtitleMessages[i].c_str());
@@ -2081,20 +2093,23 @@ void FCEUI_CreateMovieFile(std::string fn)
 void FCEUI_MakeBackupMovie(bool dispMessage)
 {
 	//This function generates backup movie files
-	std::string currentFn;					//Current movie fillename
-	std::string backupFn;					//Target backup filename
-	std::string tempFn;						//temp used in back filename creation
+ string currentFn = "";					//Current movie fillename
+ string backupFn = "";					//Target backup filename
+ string tempFn = "";						//temp used in back filename creation
 	stringstream stream;
-	int x;								//Temp variable for string manip
+	int x = 0;								//Temp variable for string manip
+	int MovieLimit = 0;
+	unsigned int backNum = 0;
 	bool exist = false;					//Used to test if filename exists
 	bool overflow = false;				//Used for special situation when backup numbering exceeds limit
 
+	MovieLimit = 999;
 	currentFn = curMovieFilename;		//Get current moviefilename
 	backupFn = curMovieFilename;		//Make backup filename the same as current moviefilename
 	x = backupFn.find_last_of(".");		 //Find file extension
 	backupFn = backupFn.substr(0,x);	//Remove extension
 	tempFn = backupFn;					//Store the filename at this point
-	for (unsigned int backNum=0;backNum<999;backNum++) //999 = arbituary limit to backup files
+	for (backNum = 0; backNum < 999; backNum++) //999 = arbituary limit to backup files
 	{
 		stream.str("");					 //Clear stream
 		if (backNum > 99)
