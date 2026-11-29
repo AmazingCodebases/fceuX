@@ -519,18 +519,18 @@ int FCEUI_DecodeGG(const char *str, int *a, int *v, int *c)
 	uint8 t = 0;
 	int s = 0;
 
-	A=0x8000;
-	V=0;
-	C=0;
+	A = 0x8000;
+	V = 0;
+	C = 0;
 
-	s=strlen(str);
-	if(s!=6 && s!=8) return(0);
+	s = strlen(str);
+	if (s != 6 && s != 8) return(0);
 
-	t=GGtobin(*str++);
-	V|=(t&0x07);
-	V|=(t&0x08)<<4;
+	t = GGtobin(*str++);
+	V|= (t&0x07);
+	V|= (t&0x08) << 4;
 
-	t=GGtobin(*str++);
+	t = GGtobin(*str++);
 	V|=(t&0x07)<<4;
 	A|=(t&0x08)<<4;
 
@@ -546,7 +546,7 @@ int FCEUI_DecodeGG(const char *str, int *a, int *v, int *c)
 	A|=(t&0x07);
 	A|=(t&0x08)<<8;
 
-	if(s==6)
+	if(s == 6)
 	{
 		t=GGtobin(*str++);
 		A|=(t&0x07)<<8;
@@ -581,21 +581,21 @@ int FCEUI_DecodeGG(const char *str, int *a, int *v, int *c)
 int FCEUI_DecodePAR(const char *str, int *a, int *v, int *c, int *type)
 {
 	unsigned int boo[4];
-	if(strlen(str)!=8) return(0);
+	if (strlen(str)!=8) return(0);
 
 	sscanf(str,"%02x%02x%02x%02x",boo,boo+1,boo+2,boo+3);
 
-	*c=-1;
+	*c = -1;
 
-	if(1)
+	if (1)
 	{
-		*a=(boo[3]<<8)|(boo[2]+0x7F);
-		*v=0;
+		*a = (boo[3]<<8)|(boo[2]+0x7F);
+		*v = 0;
 	}
 	else
 	{
-		*v=boo[3];
-		*a=boo[2]|(boo[1]<<8);
+		*v = boo[3];
+		*a = boo[2]|(boo[1]<<8);
 	}
 	/* Zero-page addressing modes don't go through the normal read/write handlers in FCEU, so
 	we must do the old hacky method of RAM cheats.
@@ -646,18 +646,18 @@ int FCEUI_SetCheat(uint32 which, const std::string *name, int32 a, int32 v, int 
 int FCEUI_ToggleCheat(uint32 which)
 {
 	struct CHEATF *next=cheats;
-	uint32 x=0;
+	uint32 x = 0;
 
 	while(next)
 	{
-		if(x==which)
+		if(x == which)
 		{
 			next->status=!next->status;
-			savecheats=1;
+			savecheats = 1;
 			RebuildSubCheats();
 			return(next->status);
 		}
-		next=next->next;
+		next = next->next;
 		x++;
 	}
 
@@ -666,15 +666,16 @@ int FCEUI_ToggleCheat(uint32 which)
 
 int FCEUI_GlobalToggleCheat(int global_enabled)
 {
-	unsigned int _numsubcheats = numsubcheats;
+	unsigned int _numsubcheats = 0;
 	globalCheatDisabled = !global_enabled;
+	_numsubcheats = numsubcheats;
 	RebuildSubCheats();
 	return _numsubcheats != numsubcheats;
 }
 
 static int InitCheatComp(void)
 {
-	uint32 x;
+	uint32 x = 0;
 
 	CheatComp=(uint16*)FCEU_dmalloc(65536*sizeof(uint16));
 	if(!CheatComp)
@@ -682,7 +683,7 @@ static int InitCheatComp(void)
 		CheatMemErr();
 		return(0);
 	}
-	for(x=0;x<65536;x++)
+	for(x = 0; x < 65536; x++)
 		CheatComp[x]=CHEATC_NONE;
 
 	return(1);
