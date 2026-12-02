@@ -292,7 +292,8 @@ static int SetBoardName(FCEUFILE *fp) {
 }
 
 static int LoadCHR(FCEUFILE *fp) {
-	int z, t;
+	int z = 0;
+	int t = 0;
 	z = uchead.ID[3] - '0';
 	if (z < 0 || z > 15)
 		return(0);
@@ -497,8 +498,8 @@ static BFMAPPING bfunc[] = {
 };
 
 int LoadUNIFChunks(FCEUFILE *fp) {
-	int x;
-	int t;
+	int x = 0;
+	int t = 0;
 	for (;; ) {
 		t = FCEU_fread(&uchead, 1, 4, fp);
 		if (t < 4) {
