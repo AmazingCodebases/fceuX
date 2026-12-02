@@ -83,7 +83,7 @@ static int FixRomSize(uint32 size, uint32 minimum) {
 }
 
 static void FreeUNIF(void) {
-	int x;
+	int x = 0;
 	if (UNIFchrrama) {
 		free(UNIFchrrama); UNIFchrrama = 0;
 	}
@@ -98,7 +98,7 @@ static void FreeUNIF(void) {
 }
 
 static void ResetUNIF(void) {
-	int x;
+	int x = 0;
 	for (x = 0; x < 32; x++)
 		malloced[x] = 0;
 	vramo = 0;
@@ -122,8 +122,8 @@ static void MooMirroring(void) {
 }
 
 static int DoMirroring(FCEUFILE *fp) {
-	int t;
-	uint32 i;
+	int t = 0;
+	uint32 i = 0;
 	if (uchead.info == 1) {
 		if ((t = FCEU_fgetc(fp)) == EOF)
 			return(0);
@@ -148,8 +148,8 @@ static int DoMirroring(FCEUFILE *fp) {
 
 static int NAME(FCEUFILE *fp) {
 	char namebuf[100];
-	int index;
-	int t;
+	int index = 0;
+	int t = 0;
 
 	FCEU_printf(" Name: ");
 	index = 0;
@@ -170,9 +170,10 @@ static int NAME(FCEUFILE *fp) {
 
 static int DINF(FCEUFILE *fp) {
 	char name[100], method[100];
-	uint8 d, m;
-	uint16 y;
-	int t;
+	uint8 d = 0;
+	uint8 m = 0;
+	uint16 y = 0;
+	int t = 0;
 
 	if (FCEU_fread(name, 1, 100, fp) != 100)
 		return(0);
@@ -200,8 +201,8 @@ static int DINF(FCEUFILE *fp) {
 }
 
 static int CTRL(FCEUFILE *fp) {
-	int t;
-	uint32 i;
+	int t = 0;
+	uint32 i = 0;
 	if (uchead.info == 1) {
 		if ((t = FCEU_fgetc(fp)) == EOF)
 			return(0);
@@ -228,7 +229,7 @@ static int CTRL(FCEUFILE *fp) {
 }
 
 static int TVCI(FCEUFILE *fp) {
-	int t;
+	int t = 0;
 	if ((t = FCEU_fgetc(fp)) == EOF)
 		return(0);
 	if (t <= 2) {
@@ -254,7 +255,8 @@ static int EnableBattery(FCEUFILE *fp) {
 }
 
 static int LoadPRG(FCEUFILE *fp) {
-	int z, t;
+	int z = 0;
+	int t = 0;
 	z = uchead.ID[3] - '0';
 
 	if (z < 0 || z > 15)
